@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>EarnTrack — Zentrale</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+  :root{
+    --paper:#F3EFE4;
+    --paper2:#EAE4D2;
+    --paper-line:#D8D0BC;
+    --ink:#22262B;
+    --ink-soft:#5B5F63;
+    --orange:#E2590C;
+    --steel:#37536B;
+    --stamp:#B5401E;
+    --green:#3F6B4A;
+    --white:#FFFDF8;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;height:100%;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'IBM Plex Mono', monospace;
+    padding:0 0 74px;
+    min-height:100vh;
+  }
+  input,select,textarea,button{font-family:inherit;}
+
+  /* ===== TOP BAR ===== */
+  .topbar{
+    position:sticky; top:0; z-index:20;
+    background:var(--ink); color:var(--paper);
+    padding:12px 16px 10px;
+    border-bottom:3px solid var(--orange);
+  }
+  .topbar .eyebrow{
+    font-family:'Barlow Condensed',sans-serif; font-weight:700; letter-spacing:.14em;
+    text-transform:uppercase; font-size:11px; color:var(--orange);
+  }
+  .topbar h1{
+    font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:24px;
+    margin:1px 0 0; text-transform:uppercase; letter-spacing:.01em;
+  }
+
+  .wrap{max-width:640px; margin:0 auto; padding:14px 12px 10px;}
+
+  /* ===== BOTTOM NAV ===== */
+  .navbar{
+    position:fixed; bottom:0; left:0; right:0; z-index:30;
+    display:flex; background:var(--ink); border-top:2px solid var(--orange);
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  .navbtn{
+    flex:1; text-align:center; padding:10px 2px 8px; background:none; border:none;
+    color:#9A9E9F; cursor:pointer;
+    font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:11px;
+    text-transform:uppercase; letter-spacing:.03em;
+  }
+  .navbtn .ic{display:block; font-size:18px; margin-bottom:2px;}
+  .navbtn.active{color:var(--orange);}
+
+  .tab{display:none;}
+  .tab.active{display:block;}
+
+  /* ===== SHARED CARD ===== */
+  .card{
+    border:1.5px solid var(--ink); background:var(--white);
+    padding:12px 14px; margin-bottom:12px;
+  }
+  .card-title{
+    font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:16px;
+    text-transform:uppercase; letter-spacing:.02em; margin:0 0 4px;
+  }
+
+  /* ===== KPI STRIP ===== */
+  .kpi-row{display:flex; gap:6px; margin-bottom:12px;}
+  .kpi{flex:1; border:1px solid var(--ink); background:var(--white); padding:8px 6px; text-align:center;}
+  .kpi b{display:block; font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:19px; color:var(--orange);}
+  .kpi span{font-size:9.5px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.03em;}
+
+  .gauge-wrap{border:1.5px solid var(--ink); background:var(--white); padding:9px 12px; margin-bottom:14px;}
+  .gauge-label{display:flex; justify-content:space-between; font-family:'Barlow Condensed',sans-serif; font-weight:700; text-transform:uppercase; letter-spacing:.06em; font-size:11px; color:var(--ink-soft); margin-bottom:5px;}
+  .gauge{height:12px; background:repeating-linear-gradient(45deg,#E6E0CF,#E6E0CF 6px,#DDD6C0 6px,#DDD6C0 12px); border:1px solid var(--ink); overflow:hidden;}
+  .gauge-fill{height:100%; width:0%; background:linear-gradient(90deg,var(--orange),var(--stamp)); transition:width .3s ease;}
+
+  /* ===== DAY TABS ===== */
+  .weekbar{display:flex; gap:4px; margin-bottom:12px; overflow-x:auto;}
+  .daytab{
+    flex:1 0 auto; min-width:56px; text-align:center; padding:7px 3px;
+    font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:11.5px;
+    text-transform:uppercase; border:1.5px solid var(--ink); background:var(--white); cursor:pointer;
+  }
+  .daytab.active{background:var(--ink); color:var(--paper);}
+  .daytab .pct{display:block; font-size:9.5px; color:var(--orange); font-weight:600; margin-top:1px;}
+  .daytab.active .pct{color:#F2B08A;}
+
+  .day-focus{font-size:11.5px; color:var(--steel); font-weight:600; margin-bottom:8px;}
+
+  /* ===== TASK ITEM ===== */
+  .item{border-bottom:1px dashed var(--paper-line); padding:8px 2px;}
+  .item-row{display:flex; gap:10px; align-items:flex-start; cursor:pointer;}
+  .box{flex:0 0 20px; width:20px; height:20px; border:1.7px solid var(--ink); background:var(--white); position:relative; margin-top:1px;}
+  .box.done{background:var(--ink);}
+  .box.done::after{content:"✓"; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:var(--paper); font-size:13px; font-weight:700;}
+  .item-text{flex:1; font-size:13.5px; line-height:1.4;}
+  .item-text.done{color:var(--ink-soft); text-decoration:line-through; text-decoration-color:var(--stamp);}
+  .item-note-preview{display:block; font-size:11px; color:var(--steel); margin-top:2px;}
+  .chevron{flex:0 0 16px; color:var(--ink-soft); font-size:12px; margin-top:3px;}
+
+  .item-detail{display:none; margin:8px 0 4px 30px; padding:8px 10px; background:var(--paper2); border-left:2px solid var(--orange); font-size:12px; line-height:1.5;}
+  .item-detail.open{display:block;}
+  .item-detail .why{color:var(--ink-soft); margin:0 0 8px;}
+  .item-detail textarea{
+    width:100%; min-height:44px; border:1px solid var(--ink-soft); background:var(--white);
+    padding:6px 8px; font-size:12px; font-family:inherit; resize:vertical;
+  }
+  .item-detail .note-label{font-size:10px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-soft); margin:6px 0 3px; display:block;}
+
+  /* ===== SETUP SECTION ===== */
+  .setup{margin-top:18px; border-left:3px solid var(--stamp); padding-left:12px;}
+  .setup-title{font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:15px; text-transform:uppercase; color:var(--stamp); margin-bottom:6px;}
+
+  /* ===== CONTACTS TAB ===== */
+  .form-row{margin-bottom:8px;}
+  .form-row label{display:block; font-size:10.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-soft); margin-bottom:3px;}
+  .form-row input, .form-row select, .form-row textarea{
+    width:100%; border:1.5px solid var(--ink); background:var(--white); padding:8px 10px; font-size:13.5px;
+  }
+  .btn{
+    font-family:'Barlow Condensed',sans-serif; font-weight:700; text-transform:uppercase; letter-spacing:.04em;
+    font-size:13px; background:var(--orange); color:var(--white); border:none; padding:10px 16px; cursor:pointer; width:100%;
+  }
+  .btn.secondary{background:none; border:1.5px solid var(--ink); color:var(--ink);}
+  .btn.small{width:auto; padding:6px 10px; font-size:11px;}
+
+  .contact-card{border:1.5px solid var(--ink); background:var(--white); padding:10px 12px; margin-bottom:10px;}
+  .contact-top{display:flex; justify-content:space-between; align-items:flex-start; gap:8px;}
+  .contact-name{font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:15px;}
+  .contact-phone{font-size:11.5px; color:var(--steel);}
+  .status-badge{
+    font-size:10px; text-transform:uppercase; font-weight:700; letter-spacing:.03em;
+    padding:3px 8px; border:1px solid var(--ink); white-space:nowrap;
+  }
+  .status-select{border:1px solid var(--ink); background:var(--white); font-size:11px; padding:4px 6px; margin-top:6px; width:100%;}
+  .contact-note{width:100%; margin-top:6px; border:1px solid var(--paper-line); background:var(--paper2); padding:6px 8px; font-size:12px; min-height:36px;}
+  .contact-actions{display:flex; gap:8px; margin-top:8px;}
+  .del-btn{background:none; border:1px solid var(--stamp); color:var(--stamp); font-size:10.5px; padding:5px 9px; cursor:pointer; font-family:'Barlow Condensed',sans-serif; text-transform:uppercase; font-weight:700;}
+
+  .filter-row{display:flex; gap:5px; overflow-x:auto; margin-bottom:12px;}
+  .filter-chip{flex:0 0 auto; font-size:10.5px; padding:5px 10px; border:1px solid var(--ink); background:var(--white); cursor:pointer; text-transform:uppercase; font-weight:600; letter-spacing:.02em;}
+  .filter-chip.active{background:var(--ink); color:var(--paper);}
+
+  .empty{font-size:12px; color:var(--ink-soft); text-align:center; padding:20px 10px;}
+
+  /* ===== KPI TAB ===== */
+  .kpi-history{border-top:1px dashed var(--paper-line); margin-top:4px;}
+  .kpi-entry{display:flex; justify-content:space-between; padding:8px 2px; border-bottom:1px dashed var(--paper-line); font-size:12px;}
+  .kpi-entry b{color:var(--orange);}
+
+  /* ===== GUIDE TAB ===== */
+  .acc{border:1.5px solid var(--ink); background:var(--white); margin-bottom:10px;}
+  .acc-head{padding:11px 12px; display:flex; justify-content:space-between; align-items:center; cursor:pointer; font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:14.5px; text-transform:uppercase;}
+  .acc-body{display:none; padding:0 12px 12px; font-size:12.5px; line-height:1.6;}
+  .acc-body.open{display:block;}
+  .acc-body p{margin:0 0 8px;}
+  .acc-body ul{margin:0 0 8px; padding-left:18px;}
+  .acc-body .script{background:var(--paper2); border-left:2px solid var(--steel); padding:8px 10px; font-style:normal; margin:8px 0; font-size:12px;}
+  .acc-arrow{transition:transform .2s ease;}
+  .acc-head.open .acc-arrow{transform:rotate(90deg);}
+
+  textarea.freenote{width:100%; min-height:120px; border:1.5px solid var(--ink); background:var(--white); padding:10px; font-size:13px;}
+
+  .footer-note{font-size:10.5px; color:var(--ink-soft); text-align:center; margin-top:10px; line-height:1.5;}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="eyebrow">EarnTrack Founder-OS</div>
+  <h1>Zentrale</h1>
+</div>
+
+<div class="wrap">
+
+  <!-- TAB: HEUTE -->
+  <div class="tab active" id="tab-heute">
+    <div class="kpi-row">
+      <div class="kpi"><b id="kpiWeekDone">0/0</b><span>Woche erledigt</span></div>
+      <div class="kpi"><b id="kpiCustomersTotal">0</b><span>Kunden gesamt</span></div>
+      <div class="kpi"><b id="kpiToGoal">100</b><span>bis Ziel</span></div>
+    </div>
+    <div class="gauge-wrap">
+      <div class="gauge-label"><span>Fortschritt zu 100 Kunden</span><span id="gaugeGoalPct">0%</span></div>
+      <div class="gauge"><div class="gauge-fill" id="gaugeGoalFill"></div></div>
+    </div>
+
+    <div class="weekbar" id="weekbar"></div>
+    <div id="dayPanelWrap"></div>
+
+    <div class="setup">
+      <div class="setup-title">Einmalig einrichten</div>
+      <div id="setupItems"></div>
+    </div>
+
+    <button class="btn secondary" id="resetWeekBtn" style="margin-top:14px;">Woche zurücksetzen</button>
+    <div class="footer-note">Jeden Montag zurücksetzen. Tippe auf eine Aufgabe für Erklärung + Notizfeld.</div>
+  </div>
+
+  <!-- TAB: KONTAKTE -->
+  <div class="tab" id="tab-kontakte">
+    <div class="card">
+      <div class="card-title">Neuer Kontakt</div>
+      <div class="form-row"><label>Betrieb</label><input id="cInBetrieb" placeholder="z.B. Müller Dach GmbH"></div>
+      <div class="form-row"><label>Ansprechpartner</label><input id="cInAnsprech" placeholder="z.B. Herr Müller"></div>
+      <div class="form-row"><label>Telefon</label><input id="cInTel" placeholder="z.B. 0151 234567"></div>
+      <div class="form-row"><label>Status</label>
+        <select id="cInStatus">
+          <option>Recherchiert</option>
+          <option>Termin angefragt</option>
+          <option>Termin vereinbart</option>
+          <option>Demo gemacht</option>
+          <option>Trial läuft</option>
+          <option>Kunde</option>
+          <option>Abgesagt</option>
+        </select>
+      </div>
+      <div class="form-row"><label>Notiz</label><textarea id="cInNote" placeholder="z.B. Chef morgens ab 7 Uhr erreichbar"></textarea></div>
+      <button class="btn" id="addContactBtn">Kontakt speichern</button>
+    </div>
+
+    <div class="filter-row" id="filterRow"></div>
+    <div id="contactList"></div>
+  </div>
+
+  <!-- TAB: ZAHLEN -->
+  <div class="tab" id="tab-zahlen">
+    <div class="card">
+      <div class="card-title">Diese Woche eintragen</div>
+      <div class="form-row"><label>Woche (Datum)</label><input id="kInDate" type="date"></div>
+      <div class="form-row"><label>Demos gehalten</label><input id="kInDemos" type="number" min="0" placeholder="0"></div>
+      <div class="form-row"><label>Neue Trials gestartet</label><input id="kInTrials" type="number" min="0" placeholder="0"></div>
+      <div class="form-row"><label>Neue zahlende Kunden</label><input id="kInCustomers" type="number" min="0" placeholder="0"></div>
+      <button class="btn" id="addKpiBtn">Woche speichern</button>
+    </div>
+
+    <div class="gauge-wrap">
+      <div class="gauge-label"><span>Kunden gesamt (Ziel 100)</span><span id="gaugeGoalPct2">0%</span></div>
+      <div class="gauge"><div class="gauge-fill" id="gaugeGoalFill2"></div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Verlauf</div>
+      <div class="kpi-history" id="kpiHistory"></div>
+      <div class="empty" id="kpiEmpty" style="display:none;">Noch keine Woche eingetragen.</div>
+    </div>
+  </div>
+
+  <!-- TAB: NOTIZEN -->
+  <div class="tab" id="tab-notizen">
+    <div class="card">
+      <div class="card-title">Freie Notizen</div>
+      <textarea class="freenote" id="freeNotes" placeholder="Ideen, offene Fragen, Dinge zum Nachfassen..."></textarea>
+    </div>
+  </div>
+
+  <!-- TAB: GUIDE -->
+  <div class="tab" id="tab-guide">
+    <div id="accWrap"></div>
+  </div>
+
+</div>
+
+<div class="navbar">
+  <button class="navbtn active" data-tab="heute"><span class="ic">✓</span>Heute</button>
+  <button class="navbtn" data-tab="kontakte"><span class="ic">👥</span>Kontakte</button>
+  <button class="navbtn" data-tab="zahlen"><span class="ic">📊</span>Zahlen</button>
+  <button class="navbtn" data-tab="notizen"><span class="ic">✎</span>Notizen</button>
+  <button class="navbtn" data-tab="guide"><span class="ic">📖</span>Guide</button>
+</div>
+
+<script>
+/* ============ DATA ============ */
+const DAYS = [
+  { key:'mo', name:'Montag', focus:'Content-Produktion', items:[
+    { t:'3 Kurzvideos aufnehmen', why:'Content baut Vertrauen auf, BEVOR der Chef dich vor Ort trifft — viele googeln oder schauen sich dein Profil an. Rotation nach deinem 30-Tage-Kalender: Transformation, Duel, Stitch, Self-Irony.' },
+    { t:'1 Video schneiden & posten', why:'Hook in den ersten 2 Sekunden entscheidet über Abbruch oder Weiterschauen. CapCut reicht völlig.' },
+    { t:'Profit Score als Story/Post zeigen', why:'Das ist dein stärkstes Alleinstellungsmerkmal (A+ bis F Bewertung pro Auftrag). Ein echtes Beispiel mit sichtbarer Marge überzeugt mehr als jede Feature-Liste.' },
+  ]},
+  { key:'di', name:'Dienstag', focus:'Recherche + Termine legen', items:[
+    { t:'10 neue Zielbetriebe recherchieren', why:'Name, Adresse, Telefonnummer, Gewerk notieren (am besten direkt im Kontakte-Tab anlegen). Quelle: Google Maps, Gelbe Seiten, lokale Handwerkersuche.' },
+    { t:'Bei allen 10 kurz anrufen/WhatsApp — NUR Zeitpunkt erfragen', why:'Kein Verkaufsgespräch! Nur: "Wann ist der Chef meistens erreichbar?" Das ist keine Entscheidung, die man ablehnen kann — deshalb hohe Erfolgsquote, anders als bei deinen alten Cold Calls.' },
+    { t:'3-4 Besuchs-Slots für Mi/Fr eintragen', why:'Früh 6:30-8:00 Uhr (vor Abfahrt zur Baustelle) oder abends 16-18 Uhr (Büroarbeit nach der Baustelle) — das sind die Zeiten, in denen der Chef nachweislich erreichbar ist.' },
+    { t:'1 Video posten', why:'' },
+  ]},
+  { key:'mi', name:'Mittwoch', focus:'Vor-Ort (terminiert) + Partner', items:[
+    { t:'3-4 Betriebe zur vereinbarten Zeit besuchen, Demo zeigen', why:'Live am Handy/Tablet zeigen, nicht nur erzählen. Problem des Chefs zuerst ansprechen ("Wie viel Zeit kostet dich Angebote schreiben?"), dann Lösung zeigen. 14 Tage kostenlos testen, keine Kreditkarte nötig — niedrige Hürde.' },
+    { t:'1 Partner-Kontakt pflegen', why:'Herr Kampf, Großhandel, Innung — kurzer Status-Check, ob es neue Empfehlungen gibt. Ein warmer Kontakt von einem Partner schlägt zehn eigene Termine.' },
+    { t:'1 Video posten', why:'' },
+  ]},
+  { key:'do', name:'Donnerstag', focus:'Nachfassen (nur warm)', items:[
+    { t:'Alle aktiven Trial-Nutzer anrufen/WhatsApp', why:'Onboarding-Check-in: "Kommst du klar, wo hakt es?" Die meisten Trials gehen verloren, weil niemand nachfragt — nicht wegen des Produkts. Besonders wichtig kurz vor Trial-Ende (Tag 12-13).' },
+    { t:'Alle "vielleicht später"-Kontakte nachfassen', why:'Nur Leute, die dich schon kennen — kein Cold Call. Im Kontakte-Tab nach Status "Termin angefragt" oder "Demo gemacht" ohne Trial filtern.' },
+    { t:'1 zufriedenen Kunden um Bewertung bitten', why:'Google, OMR Reviews oder Capterra. Jede Bewertung erhöht deine Sichtbarkeit in Suche und KI-Antworten — kostenlos und dauerhaft wirksam.' },
+    { t:'1 Video posten', why:'' },
+  ]},
+  { key:'fr', name:'Freitag', focus:'Vor-Ort (terminiert) + Review', items:[
+    { t:'3-4 Betriebe zur vereinbarten Zeit besuchen', why:'Restliche Slots aus Dienstag, früh oder abends.' },
+    { t:'Wochenzahlen eintragen', why:'Im Zahlen-Tab: Demos, Trials, neue Kunden. Nur so siehst du, ob der Motor läuft oder wo es hakt.' },
+    { t:'1 Video posten', why:'' },
+  ]},
+  { key:'sa', name:'Samstag', focus:'Batch-Produktion', items:[
+    { t:'3-4 Videos für nächste Woche vorproduzieren', why:'Puffer verhindert, dass Montag mit leeren Händen startet.' },
+    { t:'Content-Kalender nächste Woche grob planen', why:'' },
+  ]},
+  { key:'so', name:'Sonntag', focus:'Pipeline-Pflege (leicht)', items:[
+    { t:'Kontakt-Liste im Kontakte-Tab aktualisieren', why:'Status jedes Kontakts prüfen — wer steht wo im Funnel (recherchiert → Termin → Demo → Trial → Kunde).' },
+    { t:'Nächste-Woche-Zielbetriebe grob vormerken', why:'Spart Zeit am Dienstag.' },
+  ]},
+];
+
+const SETUP = [
+  { t:'Google Business Profil für EarnTrack anlegen', why:'Pflicht für lokale Suche "Handwerker Software [Ort]" — kostenlos und dauerhaft wirksam.' },
+  { t:'OMR Reviews Profil einrichten', why:'Führende B2B-Software-Plattform im DACH-Raum. Kostenloser Eintrag, stärkt Sichtbarkeit in Google und KI-Antworten (laut Studien bis zu 2,8x höhere Chance, in KI-Antworten zu erscheinen).' },
+  { t:'Capterra-Eintrag anlegen/prüfen', why:'Zweite relevante Vergleichsplattform, rankt oft direkt bei Google-Suchen nach Handwerkersoftware.' },
+  { t:'Referral-Angebot festlegen', why:'z.B. 1 Monat gratis pro erfolgreicher Empfehlung. Text vorbereiten, damit du zufriedene Kunden aktiv fragen kannst, statt zu warten.' },
+  { t:'Onboarding-Touchpoints für Trial definieren', why:'Feste Check-ins an Tag 1, Tag 7 und Tag 13 der 14-Tage-Testphase einplanen — das ist der Hebel gegen verlorene Trials.' },
+];
+
+const GUIDE = [
+  { h:'Warum dieser Weg — die Rechnung dahinter', body:`
+    <p>Handwerker kaufen von Menschen, die sie einschätzen können — nicht von einer App im Store. Deshalb ist die Live-Demo vor Ort dein stärkster Hebel, auch wenn sie am meisten Zeit kostet.</p>
+    <p>Realistische Rechnung: ca. 10-12 Demos/Woche → ca. 6 Trials/Woche → bei persönlich geführtem Funnel realistisch 2 zahlende Kunden/Woche. Macht <b>100 Kunden in etwa 9-12 Monaten</b> bei Konstanz. Das ist kein Sprint, sondern ein System, das sich mit der Zeit selbst verstärkt (Bewertungen, Empfehlungen, Content-Reichweite wachsen mit).</p>
+  `},
+  { h:'Warum kein Telefon-Cold-Call mehr', body:`
+    <p>Aus deinen 150+ alten Calls: fast 90% der Zeit ist der Chef nicht da, nur das Büro. Ein Verkaufsgespräch am Telefon mit einem Fremden hat ohnehin eine sehr niedrige Erfolgsquote — er kann jederzeit auflegen, ohne dass du etwas zeigen kannst.</p>
+    <p>Der einzige Anruf, der bleibt, ist eine reine Terminfrage — keine Verkaufsentscheidung:</p>
+    <div class="script">"Guten Tag, ich möchte Herrn [Name] kurz persönlich etwas vorbeibringen — wann ist er meistens im Büro erreichbar?"</div>
+    <p>Das lehnt fast niemand ab, weil es nichts zu entscheiden gibt. Danach fährst du gezielt zur genannten Zeit hin, statt auf gut Glück.</p>
+  `},
+  { h:'Die beste Uhrzeit für Vor-Ort-Besuche', body:`
+    <ul>
+      <li><b>6:30-8:00 Uhr:</b> bevor der Chef zur Baustelle losfährt, oft noch im Büro/Lager beim Material laden</li>
+      <li><b>16:00-18:00 Uhr:</b> wenn er von der Baustelle zurück ist und Büroarbeit (Angebote, Rechnungen) macht</li>
+    </ul>
+    <p>Mittags unangekündigt vorbeizuschauen war die unwahrscheinlichste Zeit — die fällt jetzt komplett weg.</p>
+  `},
+  { h:'Der Demo-Pitch in 2 Minuten', body:`
+    <p>Nicht Features aufzählen — das Problem des Chefs zuerst ansprechen lassen, dann live zeigen:</p>
+    <div class="script">"Wie viel Zeit verbringst du gerade mit Angeboten schreiben oder Belegen sortieren?"</div>
+    <p>Dann den Profit Score an einem konkreten Beispiel zeigen (A+ bis F Bewertung pro Auftrag) — das ist EarnTracks stärkstes Alleinstellungsmerkmal gegenüber Wettbewerbern wie Tooltime oder Plancraft.</p>
+    <p>Einstieg so niedrig wie möglich halten: 14 Tage kostenlos, keine Kreditkarte, jederzeit kündbar.</p>
+  `},
+  { h:'Preise & Pläne (zur Erinnerung)', body:`
+    <ul>
+      <li><b>Solo</b> — 27,99 €/Monat, bis 2 Mitarbeiter, 1 Rechnungsvorlage</li>
+      <li><b>Team</b> — 49,99 €/Monat, bis 5 Mitarbeiter, DATEV-Export, Mahnwesen (meist gewählt)</li>
+      <li><b>Business</b> — 79,99 €/Monat, unbegrenzt Mitarbeiter, Artikelkatalog (Datanorm)</li>
+    </ul>
+    <p>Für die meisten Erstgespräche ist der Team-Plan der natürliche Empfehlungs-Einstieg — DATEV-Export ist für den Steuerberater-Kontakt oft das Zünglein an der Waage.</p>
+  `},
+  { h:'Warum OMR Reviews & Capterra wichtig sind', body:`
+    <p>Im DACH-Raum ist OMR Reviews die relevanteste B2B-Software-Plattform — wichtiger als internationale Seiten wie G2, weil Käufer hier auf Deutsch und mit lokalem Kontext suchen. Ein kostenloser Eintrag mit ein paar echten Bewertungen deiner ersten Kunden zahlt dauerhaft auf Sichtbarkeit in Google und KI-Antworten ein.</p>
+    <p>Capterra ist die zweite relevante Plattform — beide einmal einrichten, dann laufen sie passiv mit.</p>
+  `},
+  { h:'Was tun, wenn ein Kanal nicht funktioniert', body:`
+    <p>Trag deine Zahlen jede Woche im Zahlen-Tab ein. Wenn nach 3-4 Wochen die Demo→Trial-Quote unter 30% liegt: Pitch überarbeiten, nicht mehr Termine machen. Wenn Trial→Kunde unter 20% liegt: Onboarding-Check-ins verstärken (Tag 1/7/13), das Produkt ist meist nicht das Problem.</p>
+  `},
+];
+
+/* ============ STATE ============ */
+const STORAGE_KEY = 'earntrack-zentrale-v1';
+let state = {
+  checklist:{}, notes:{}, activeDay:'mo', openDetail:null,
+  contacts:[], filterStatus:'Alle',
+  kpis:[], freeNotes:'', accOpen:{}
+};
+let currentTab = 'heute';
+
+function allChecklistIds(){
+  const flat = [];
+  DAYS.forEach(d=>d.items.forEach((it,i)=>flat.push(`d-${d.key}-${i}`)));
+  SETUP.forEach((it,i)=>flat.push(`s-${i}`));
+  return flat;
+}
+
+/* ============ SAVE / LOAD ============ */
+async function save(){
+  try{ await window.storage.set(STORAGE_KEY, JSON.stringify(state)); }
+  catch(e){ console.error('Speichern fehlgeschlagen', e); }
+}
+async function load(){
+  try{
+    const res = await window.storage.get(STORAGE_KEY);
+    if(res && res.value){ state = Object.assign(state, JSON.parse(res.value)); }
+  }catch(e){ /* first run */ }
+  renderAll();
+}
+
+/* ============ NAV ============ */
+document.querySelectorAll('.navbtn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    currentTab = btn.dataset.tab;
+    document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active', b===btn));
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    document.getElementById('tab-'+currentTab).classList.add('active');
+  });
+});
+
+/* ============ HEUTE TAB ============ */
+function renderWeekbar(){
+  const bar = document.getElementById('weekbar');
+  bar.innerHTML='';
+  DAYS.forEach(d=>{
+    const total = d.items.length;
+    const done = d.items.filter((it,i)=>state.checklist[`d-${d.key}-${i}`]).length;
+    const tab = document.createElement('div');
+    tab.className='daytab'+(state.activeDay===d.key?' active':'');
+    tab.innerHTML = `${d.name.slice(0,2)}<span class="pct">${done}/${total}</span>`;
+    tab.addEventListener('click', ()=>{ state.activeDay=d.key; save(); renderHeute(); });
+    bar.appendChild(tab);
+  });
+}
+
+function itemRow(id, title, why, isSetup){
+  const done = !!state.checklist[id];
+  const isOpen = state.openDetail===id;
+  const note = state.notes[id] || '';
+  const el = document.createElement('div');
+  el.className='item';
+  el.innerHTML = `
+    <div class="item-row">
+      <div class="box ${done?'done':''}" data-check="${id}"></div>
+      <div class="item-text ${done?'done':''}" data-toggle="${id}">${title}</div>
+      <div class="chevron">${isOpen?'▾':'▸'}</div>
+    </div>
+    <div class="item-detail ${isOpen?'open':''}" id="detail-${id}">
+      ${why?`<p class="why">${why}</p>`:''}
+      <span class="note-label">Notiz</span>
+      <textarea data-note="${id}" placeholder="z.B. Ergebnis, Rückruf nötig, Kontaktdaten...">${note}</textarea>
+    </div>
+  `;
+  el.querySelector('[data-check]').addEventListener('click', (e)=>{
+    e.stopPropagation();
+    state.checklist[id] = !state.checklist[id];
+    save(); renderHeute();
+  });
+  el.querySelector('[data-toggle]').addEventListener('click', ()=>{
+    state.openDetail = isOpen ? null : id;
+    save(); renderHeute();
+  });
+  const ta = el.querySelector('[data-note]');
+  ta.addEventListener('input', ()=>{ state.notes[id]=ta.value; });
+  ta.addEventListener('blur', save);
+  return el;
+}
+
+function renderHeute(){
+  renderWeekbar();
+  const wrap = document.getElementById('dayPanelWrap');
+  wrap.innerHTML='';
+  const day = DAYS.find(d=>d.key===state.activeDay);
+  const focus = document.createElement('div');
+  focus.className='day-focus';
+  focus.textContent = `Fokus: ${day.focus}`;
+  wrap.appendChild(focus);
+  day.items.forEach((it,i)=>{
+    wrap.appendChild(itemRow(`d-${day.key}-${i}`, it.t, it.why, false));
+  });
+
+  const setupWrap = document.getElementById('setupItems');
+  setupWrap.innerHTML='';
+  SETUP.forEach((it,i)=>{
+    setupWrap.appendChild(itemRow(`s-${i}`, it.t, it.why, true));
+  });
+
+  const all = allChecklistIds();
+  const doneCount = all.filter(id=>state.checklist[id]).length;
+  document.getElementById('kpiWeekDone').textContent = `${doneCount}/${all.length}`;
+
+  updateGoalGauges();
+}
+
+document.getElementById('resetWeekBtn').addEventListener('click', ()=>{
+  state.checklist = {};
+  save(); renderHeute();
+});
+
+/* ============ KONTAKTE TAB ============ */
+const STATUSES = ['Recherchiert','Termin angefragt','Termin vereinbart','Demo gemacht','Trial läuft','Kunde','Abgesagt'];
+const STATUS_COLOR = {
+  'Recherchiert':'var(--ink-soft)','Termin angefragt':'var(--steel)','Termin vereinbart':'var(--steel)',
+  'Demo gemacht':'var(--orange)','Trial läuft':'var(--orange)','Kunde':'var(--green)','Abgesagt':'var(--stamp)'
+};
+
+document.getElementById('addContactBtn').addEventListener('click', ()=>{
+  const betrieb = document.getElementById('cInBetrieb').value.trim();
+  if(!betrieb) return;
+  state.contacts.unshift({
+    id: 'c'+Date.now(),
+    betrieb,
+    ansprech: document.getElementById('cInAnsprech').value.trim(),
+    tel: document.getElementById('cInTel').value.trim(),
+    status: document.getElementById('cInStatus').value,
+    note: document.getElementById('cInNote').value.trim(),
+  });
+  document.getElementById('cInBetrieb').value='';
+  document.getElementById('cInAnsprech').value='';
+  document.getElementById('cInTel').value='';
+  document.getElementById('cInNote').value='';
+  save(); renderKontakte();
+});
+
+function renderFilterRow(){
+  const row = document.getElementById('filterRow');
+  row.innerHTML='';
+  ['Alle', ...STATUSES].forEach(s=>{
+    const chip = document.createElement('div');
+    chip.className='filter-chip'+(state.filterStatus===s?' active':'');
+    chip.textContent = s;
+    chip.addEventListener('click', ()=>{ state.filterStatus=s; save(); renderKontakte(); });
+    row.appendChild(chip);
+  });
+}
+
+function renderKontakte(){
+  renderFilterRow();
+  const list = document.getElementById('contactList');
+  list.innerHTML='';
+  const filtered = state.contacts.filter(c => state.filterStatus==='Alle' || c.status===state.filterStatus);
+  if(filtered.length===0){
+    list.innerHTML = '<div class="empty">Noch keine Kontakte in dieser Ansicht.</div>';
+    return;
+  }
+  filtered.forEach(c=>{
+    const card = document.createElement('div');
+    card.className='contact-card';
+    card.innerHTML = `
+      <div class="contact-top">
+        <div>
+          <div class="contact-name">${c.betrieb}</div>
+          <div class="contact-phone">${c.ansprech||''} ${c.tel?('· '+c.tel):''}</div>
+        </div>
+        <div class="status-badge" style="color:${STATUS_COLOR[c.status]};border-color:${STATUS_COLOR[c.status]};">${c.status}</div>
+      </div>
+      <select class="status-select" data-status="${c.id}">
+        ${STATUSES.map(s=>`<option value="${s}" ${s===c.status?'selected':''}>${s}</option>`).join('')}
+      </select>
+      <textarea class="contact-note" data-cnote="${c.id}" placeholder="Notiz...">${c.note||''}</textarea>
+      <div class="contact-actions">
+        <button class="del-btn" data-del="${c.id}">Löschen</button>
+      </div>
+    `;
+    card.querySelector('[data-status]').addEventListener('change', (e)=>{
+      c.status = e.target.value; save(); renderKontakte();
+    });
+    const noteEl = card.querySelector('[data-cnote]');
+    noteEl.addEventListener('input', ()=>{ c.note = noteEl.value; });
+    noteEl.addEventListener('blur', save);
+    card.querySelector('[data-del]').addEventListener('click', ()=>{
+      if(confirm(`"${c.betrieb}" wirklich löschen?`)){
+        state.contacts = state.contacts.filter(x=>x.id!==c.id);
+        save(); renderKontakte();
+      }
+    });
+    list.appendChild(card);
+  });
+}
+
+/* ============ ZAHLEN TAB ============ */
+document.getElementById('kInDate').valueAsDate = new Date();
+
+document.getElementById('addKpiBtn').addEventListener('click', ()=>{
+  const date = document.getElementById('kInDate').value || new Date().toISOString().slice(0,10);
+  const demos = parseInt(document.getElementById('kInDemos').value)||0;
+  const trials = parseInt(document.getElementById('kInTrials').value)||0;
+  const customers = parseInt(document.getElementById('kInCustomers').value)||0;
+  state.kpis.unshift({ date, demos, trials, customers });
+  document.getElementById('kInDemos').value='';
+  document.getElementById('kInTrials').value='';
+  document.getElementById('kInCustomers').value='';
+  save(); renderZahlen(); renderHeute();
+});
+
+function totalCustomers(){
+  return state.kpis.reduce((s,k)=>s+(k.customers||0), 0);
+}
+
+function updateGoalGauges(){
+  const total = totalCustomers();
+  const pct = Math.min(100, Math.round((total/100)*100));
+  document.getElementById('kpiCustomersTotal').textContent = total;
+  document.getElementById('kpiToGoal').textContent = Math.max(0, 100-total);
+  document.getElementById('gaugeGoalPct').textContent = pct+'%';
+  document.getElementById('gaugeGoalFill').style.width = pct+'%';
+  const g2 = document.getElementById('gaugeGoalPct2');
+  const f2 = document.getElementById('gaugeGoalFill2');
+  if(g2){ g2.textContent = pct+'%'; f2.style.width = pct+'%'; }
+}
+
+function renderZahlen(){
+  const hist = document.getElementById('kpiHistory');
+  const empty = document.getElementById('kpiEmpty');
+  hist.innerHTML='';
+  if(state.kpis.length===0){ empty.style.display='block'; }
+  else{
+    empty.style.display='none';
+    state.kpis.forEach(k=>{
+      const row = document.createElement('div');
+      row.className='kpi-entry';
+      row.innerHTML = `<span>${k.date}</span><span>${k.demos} Demos · ${k.trials} Trials · <b>+${k.customers} Kunden</b></span>`;
+      hist.appendChild(row);
+    });
+  }
+  updateGoalGauges();
+}
+
+/* ============ NOTIZEN TAB ============ */
+const freeNotesEl = document.getElementById('freeNotes');
+freeNotesEl.addEventListener('input', ()=>{ state.freeNotes = freeNotesEl.value; });
+freeNotesEl.addEventListener('blur', save);
+function renderNotizen(){ freeNotesEl.value = state.freeNotes || ''; }
+
+/* ============ GUIDE TAB ============ */
+function renderGuide(){
+  const wrap = document.getElementById('accWrap');
+  wrap.innerHTML='';
+  GUIDE.forEach((g,i)=>{
+    const isOpen = !!state.accOpen[i];
+    const acc = document.createElement('div');
+    acc.className='acc';
+    acc.innerHTML = `
+      <div class="acc-head ${isOpen?'open':''}" data-acc="${i}">${g.h}<span class="acc-arrow">▸</span></div>
+      <div class="acc-body ${isOpen?'open':''}">${g.body}</div>
+    `;
+    acc.querySelector('.acc-head').addEventListener('click', ()=>{
+      state.accOpen[i] = !state.accOpen[i];
+      save(); renderGuide();
+    });
+    wrap.appendChild(acc);
+  });
+}
+
+/* ============ INIT ============ */
+function renderAll(){
+  renderHeute();
+  renderKontakte();
+  renderZahlen();
+  renderNotizen();
+  renderGuide();
+}
+
+load();
+</script>
+</body>
+</html>
